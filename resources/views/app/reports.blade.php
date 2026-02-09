@@ -547,6 +547,23 @@
             options: chartOptions
         });
 
+        // Demo chart with sample data
+        const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+        const data = [1200, 1900, 1700, 1300, 2100, 1600, 2200];
+
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Sales',
+                    data,
+                    backgroundColor: '#2563eb'
+                }]
+            }
+        });
+
         // Hourly Chart
         const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
         new Chart(hourlyCtx, {

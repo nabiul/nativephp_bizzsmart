@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BizzAuthController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -11,20 +12,19 @@ Route::get('/about', function () {
 })->name('about');
 
 // Login Route
-Route::get('/login', function () {
-    return view('app/login');
-})->name('login');
+Route::get('/login', [BizzAuthController::class, 'showLogin'])->name('login');
 
-Route::post('/login', function () {
-    // Handle login logic here
-    return redirect('/app/dashboard');
-})->name('login.post');
+Route::post('/login', [BizzAuthController::class, 'login'])->name('login.post');
+
+// App registration endpoint
+Route::post('/register-app', [\App\Http\Controllers\BizzSetupController::class, 'registerApp'])->name('register.app');
+
+// Logout
+Route::post('/logout', [BizzAuthController::class, 'logout'])->name('logout');
 
 // App Routes
 Route::prefix('app')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('app/dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/pos', function () {
         return view('app/pos');
@@ -37,4 +37,12 @@ Route::prefix('app')->group(function () {
     Route::get('/reports', function () {
         return view('app/reports');
     })->name('reports');
+
+    Route::get('/contacts', [\App\Http\Controllers\ContactsController::class, 'index'])->name('contacts');
+
+    Route::post('/contacts/create', [\App\Http\Controllers\ContactsController::class, 'store'])->name('contacts.create');
+
+    Route::post('/contacts/{id}/edit', [\App\Http\Controllers\ContactsController::class, 'update']);
+
+    Route::delete('/contacts/{id}/{current_location}/destroy', [\App\Http\Controllers\ContactsController::class, 'destroy'])->name('contacts.destroy');
 });

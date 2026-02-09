@@ -395,6 +395,63 @@
             animation: slideUp 0.3s ease-out;
             z-index: 1000;
         }
+
+        /* List Section for API Items */
+        .list-section {
+            margin-top: 16px;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 12px;
+        }
+
+        .list-item-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            margin-right: 12px;
+        }
+
+        .list-item-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .list-item-detail {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .btn-secondary {
+            padding: 8px 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #059669;
+        }
     </style>
 </head>
 <body>
@@ -491,6 +548,28 @@
                     <div id="cartItemsList" style="display: none;"></div>
                 </div>
             </div>
+
+            <!-- Section for API Items -->
+            <div class="section-title" style="margin-top: 24px; font-weight: 700; color: #1a1a1a;">POS</div>
+            <p style="color:#666">This page connects to the BizzSmart Items API to show available items for quick sale.</p>
+            @if(isset($items) && count($items) > 0)
+                <div class="list-section">
+                    @foreach($items as $it)
+                        <div class="list-item">
+                            <div class="list-item-left">
+                                <div class="list-item-avatar">{{ strtoupper(substr($it['name'] ?? 'Item', 0,2)) }}</div>
+                                <div class="list-item-content">
+                                    <div class="list-item-name">{{ $it['name'] ?? 'Unknown' }}</div>
+                                    <div class="list-item-detail">Price: {{ $it['selling_price'] ?? 'N/A' }}</div>
+                                </div>
+                            </div>
+                            <div><button class="btn btn-secondary">Add</button></div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="alert alert-warning">No items found. Try refreshing.</div>
+            @endif
 
             <div style="height: 20px;"></div>
         </div>

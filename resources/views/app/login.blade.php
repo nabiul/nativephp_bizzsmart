@@ -272,17 +272,22 @@
         }
 
         .loading {
-            display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             background: rgba(0, 0, 0, 0.3);
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
             z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s ease;
+        }
+
+        .loading.visible {
+            display: flex;
+            opacity: 1;
+            pointer-events: auto;
         }
 
         .spinner {
@@ -356,14 +361,14 @@
             <!-- Login Form -->
             <form id="loginForm" method="POST">
                 @csrf
-                
+
                 <!-- Email Input -->
                 <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input 
-                        type="email" 
-                        id="email" 
-                        name="email" 
+                    <label for="user">Username</label>
+                    <input
+                        type="text"
+                        id="user"
+                        name="user"
                         placeholder="admin@example.com"
                         required
                         autocomplete="email"
@@ -373,10 +378,10 @@
                 <!-- Password Input -->
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input 
-                        type="password" 
-                        id="password" 
-                        name="password" 
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
                         placeholder="Enter your password"
                         required
                         autocomplete="current-password"
@@ -424,53 +429,53 @@
     </div>
 
     <!-- Loading Spinner -->
-    <div id="loading" class="loading">
-        <div class="spinner"></div>
+    <div id="loading" class="loading" aria-hidden="true" style="display:none;">
+        <div class="spinner" role="status" aria-hidden="true"></div>
     </div>
 
     <script>
         // Form submission
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            const email = document.getElementById('email').value;
+
+            const user = document.getElementById('user').value;
             const password = document.getElementById('password').value;
             const remember = document.querySelector('input[name="remember"]').checked;
-            
+
             // Validate
-            if (!email || !password) {
+            if (!user || !password) {
                 showError('Please fill in all fields');
                 return;
             }
-            
-            if (!email.includes('@')) {
-                showError('Please enter a valid email address');
+
+            if (!user) {
+                showError('Please enter a valid username');
                 return;
             }
-            
+
             if (password.length < 6) {
                 showError('Password must be at least 6 characters');
                 return;
             }
-            
+
             // Show loading
             showLoading(true);
-            
+
             try {
                 // Simulate API call (replace with actual backend call)
                 await new Promise(resolve => setTimeout(resolve, 1500));
-                
+
                 // Demo login credentials
                 if (email === 'admin@example.com' && password === 'password') {
                     showSuccess('Login successful! Redirecting...');
-                    
+
                     // Save preference
                     if (remember) {
                         localStorage.setItem('rememberedEmail', email);
                     } else {
                         localStorage.removeItem('rememberedEmail');
                     }
-                    
+
                     // Redirect to dashboard
                     setTimeout(() => {
                         window.location.href = '/app/dashboard';
@@ -490,7 +495,7 @@
             const errorEl = document.getElementById('errorMessage');
             errorEl.textContent = message;
             errorEl.classList.add('show');
-            
+
             setTimeout(() => {
                 errorEl.classList.remove('show');
             }, 5000);
@@ -505,8 +510,31 @@
 
         // Show/hide loading
         function showLoading(show) {
-            document.getElementById('loading').style.display = show ? 'flex' : 'none';
+            const loader = document.getElementById('loading');
+            if (!loader) return;
+            if (show) {
+                loader.classList.add('visible');
+                loader.setAttribute('aria-hidden', 'false');
+                // prevent scrolling while loading
+                document.body.style.overflow = 'hidden';
+            } else {
+                loader.classList.remove('visible');
+                loader.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
         }
+
+        // Ensure loader is hidden on initial load and restore remembered email
+        window.addEventListener('load', function() {
+            showLoading(false);
+            const rememberedEmail = localStorage.getItem('rememberedEmail');
+            if (rememberedEmail) {
+                const el = document.getElementById('email');
+                if (el) el.value = rememberedEmail;
+                const chk = document.querySelector('input[name="remember"]');
+                if (chk) chk.checked = true;
+            }
+        });
 
         // Social login handlers
         function googleLogin() {
@@ -520,15 +548,6 @@
         function appleLogin() {
             showSuccess('Apple login feature coming soon!');
         }
-
-        // Load remembered email
-        window.addEventListener('load', function() {
-            const rememberedEmail = localStorage.getItem('rememberedEmail');
-            if (rememberedEmail) {
-                document.getElementById('email').value = rememberedEmail;
-                document.querySelector('input[name="remember"]').checked = true;
-            }
-        });
 
         // Demo users info
         console.log('Demo Credentials:');
